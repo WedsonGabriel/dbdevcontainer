@@ -55,15 +55,48 @@ JOIN agendamento.Pessoa p
     ON p.cpf = pa.cpf_pessoa
 ORDER BY p.data_nasc;
 
-
 --13 Listar a quantidade de pacientes que não possuem plano de saúde.
+SELECT COUNT(*) FROM agendamento.paciente WHERE plano_saude = 'FALSE'
 
 --14 Listar o maior e o menor valor das consultas agendadas para cada dia que contém consulta.
+SELECT 
+    CAST(dh_consulta AS DATE) AS dia,
+    MAX(valor_consulta) AS maior_valor,
+    MIN(valor_consulta) AS menor_valor
+FROM agendamento.agendamento
+GROUP BY CAST(dh_consulta AS DATE)
+ORDER BY dia;
 
 --15 Listar a média dos valores das consultas agendadas para o mês de Dezembro.
+SELECT AVG(valor_consulta) AS media_dezembro
+FROM agendamento.agendamento
+WHERE EXTRACT(MONTH FROM dh_consulta) = 12;
 
 --16 Listar nome e e-mail das pessoas que agendaram alguma consulta para o dia do seu aniversário.
+SELECT DISTINCT p.nome, p.email
+FROM agendamento.pessoa p
+JOIN agendamento.agendamento a 
+    ON a.cpf_paciente = p.cpf
+WHERE EXTRACT(MONTH FROM a.dh_consulta) = EXTRACT(MONTH FROM p.data_nasc)
+  AND EXTRACT(DAY FROM a.dh_consulta) = EXTRACT(DAY FROM p.data_nasc);
 
 --17 Listar o nome, e-mail, cpf dos médicos e as suas respectivas especialidades.
+SELECT p.nome, p.email, p.cpf, e.descricao AS especialidade
+FROM agendamento.medico m
+JOIN agendamento.pessoa p 
+    ON p.cpf = m.cpf_pessoa
+JOIN agendamento.medicoespecialidade me 
+    ON me.cpf_medico = m.cpf_pessoa
+JOIN agendamento.especialidade e 
+    ON e.id = me.id_especialidade
+ORDER BY p.nome;
 
 --18 Listar a quantidade de consultas para cada médico.
+SELECT p.nome, p.cpf, COUNT(a.*) AS qtd_consultas
+FROM agendamento.medico m
+JOIN agendamento.pessoa p 
+    ON p.cpf = m.cpf_pessoa
+LEFT JOIN agendamento.agendamento a 
+    ON a.cpf_medico = m.cpf_pessoa
+GROUP BY p.nome, p.cpf
+ORDER BY qtd_consultas DESC;
