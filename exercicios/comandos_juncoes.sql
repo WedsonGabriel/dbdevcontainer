@@ -35,7 +35,7 @@ JOIN agendamento.Medico MED
 JOIN agendamento.Pessoa PES
     ON PAC.cpf_pessoa = PES.cpf;
 
--- 6 - Listar o nome dos médicos e as respectivas quantidades de consultas agendadas.
+-- 6 - Listar o nome dos médicos e as respectivas quantidades de consultas agendadas. Observem que alguns médicos podem não ter consulta agendada.
 SELECT PES.nome, COUNT(AGD.dh_consulta) AS qtd_consultas
 FROM agendamento.Medico MED
 JOIN agendamento.Pessoa PES
@@ -44,14 +44,14 @@ LEFT JOIN agendamento.Agendamento AGD
     ON AGD.cpf_medico = MED.cpf_pessoa
 GROUP BY PES.cpf, PES.nome;
 
--- 7 - Listar as especialidades e a quantidade de médicos cadastrados nessa especialidade.
+-- 7 - Listar as especialidades e a quantidade de médicos cadastrados nessa especialidade. Observem que algumas especialidades podem não ter médicos associados.
 SELECT ESP.descricao, COUNT(ME.cpf_medico) AS qtd_medicos
 FROM agendamento.Especialidade ESP
 LEFT JOIN agendamento.MedicoEspecialidade ME
     ON ME.id_especialidade = ESP.id
 GROUP BY ESP.id, ESP.descricao;
 
--- 8 - Listar os dados dos agendamentos: nome e e-mail do paciente, data/hora e valor da consulta, nome e crm dos médicos.
+-- 8 - Listar os dados dos agendamentos, exibindo: (a) o nome e e-mail do paciente, (b) data/hora e valor da consulta, e (c) o nome e crm dos médicos.
 SELECT PES_PAC.nome AS nome_paciente, PES_PAC.email AS email_paciente,
        AGD.dh_consulta, AGD.valor_consulta,
        PES_MED.nome AS nome_medico, MED.crm
@@ -63,7 +63,7 @@ JOIN agendamento.Medico MED
 JOIN agendamento.Pessoa PES_MED
     ON MED.cpf_pessoa = PES_MED.cpf;
 
--- 9 - Listar a data/hora das consultas agendadas para todos os cardiologistas cadastrados.
+-- 9 - Listar a data/hora das consultas agendadas para todos os cardiologistas  cadastrados.  
 SELECT AGD.dh_consulta
 FROM agendamento.Agendamento AGD
 JOIN agendamento.MedicoEspecialidade ME
