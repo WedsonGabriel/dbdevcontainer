@@ -20,7 +20,7 @@ SELECT COUNT(*) FROM agendamento.Agendamento;
 
 -- 6 - Listar a data/hora das consultas e os respectivos valores com desconto de 5%. Os valores devem ser precedidos com "R$". Por exemplo: R$ 150.00.
 SELECT dh_consulta, 
-    'R$' || ROUND((valor_consulta * 0.95)::numeric, 2) AS valor_desconto
+    'R$ ' || ROUND((valor_consulta * 0.95)::numeric, 2) AS valor_desconto
 FROM agendamento.Agendamento;
 
 -- 7 - Listar nome, cpf e e-mail dos pacientes que não possuem plano de saúde.
@@ -68,7 +68,36 @@ FROM agendamento.Paciente
 WHERE plano_saude = FALSE;
 
 -- 14 - Listar o maior e o menor valor das consultas agendadas para cada dia que contém consulta.
+SELECT dh_consulta::date AS dia,
+       MIN(valor_consulta) AS menor_valor,
+       MAX(valor_consulta) AS maior_valor
+FROM agendamento.Agendamento
+GROUP BY dh_consulta::date;
+
 -- 15 - Listar a média dos valores das consultas agendadas para o mês de Dezembro.
+SELECT AVG(valor_consulta) AS media_valor
+FROM agendamento.Agendamento
+WHERE EXTRACT(MONTH FROM dh_consulta) = 12;
+
 -- 16 - Listar nome e e-mail das pessoas que agendaram alguma consulta para o dia do seu aniversário.
+SELECT DISTINCT PES.nome, PES.email
+FROM agendamento.Agendamento AGD
+JOIN agendamento.Pessoa PES
+    ON AGD.cpf_paciente = PES.cpf
+WHERE EXTRACT(DAY FROM AGD.dh_consulta) = EXTRACT(DAY FROM PES.data_nasc)
+    AND EXTRACT(MONTH FROM AGD.dh_consulta) = EXTRACT(MONTH FROM PES.data_nasc);
+
 -- 17 - Listar o nome, e-mail, cpf dos médicos e as suas respectivas especialidades.
+SELECT PES.nome, PES.email, ME.cpf_medico, ESP.descricao
+FROM agendamento.MedicoEspecialidade ME
+JOIN agendamento.Pessoa PES
+    ON ME.cpf_medico = PES.cpf
+JOIN agendamento.Especialidade ESP
+    ON ME.id_especialidade = ESP.id;
+
 -- 18 - Listar a quantidade de consultas para cada médico.
+SELECT PES.nome, COUNT(AGD.dh_consulta) AS qtd_consultas
+FROM agendamento.Agendamento AGD
+JOIN agendamento.Pessoa PES
+    ON AGD.cpf_medico = PES.cpf
+GROUP BY PES.cpf, PES.nome;
